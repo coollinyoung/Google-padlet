@@ -15,7 +15,7 @@ export function entryURLs(deployment,base=DEFAULT_ENTRY_BASE){
  return{app:base+'app.html'+query,callback:base+'oauth.html'+query,installation:'deployment-'+id};
 }
 export function configuredEntry(app,callback,deployment){
- const match=typeof app==='string'&&app.match(/^(https:\/\/[a-z0-9.-]+)(\/[A-Za-z0-9_./-]*\/)app\.html(\?deployment=([A-Za-z0-9_-]{1,200}))?$/);
+ const match=typeof app==='string'&&app.match(/^(https:\/\/[a-z0-9.-]+)(\/(?:[A-Za-z0-9_.-]+\/)*)app\.html(\?deployment=([A-Za-z0-9_-]{1,200}))?$/);
  if(!match||match[2].includes('..')||callback!==match[1]+match[2]+'oauth.html'+(match[3]||''))throw Error('登入入口設定不完整，請老師檢查。');
  if(match[4]&&match[4]!==deploymentId(deployment))throw Error('入口網址與這位老師的 Google 部署不相符。');
  return{app,callback,origin:match[1]};
