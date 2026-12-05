@@ -1,5 +1,11 @@
 export const protocol='mypad-entry-v1';
 const hex=/^[a-f0-9]{64}$/;
+export function googleLoginURL(value){
+ if(typeof value!=='string'||value.length>12000)throw Error('Google 登入網址不正確，請重新登入。');
+ const u=new URL(value);
+ if(u.origin!=='https://accounts.google.com'||u.pathname!=='/o/oauth2/v2/auth'||u.username||u.password||u.hash||u.searchParams.get('prompt')!=='select_account'||!u.searchParams.get('state'))throw Error('Google 登入網址不正確，請重新登入。');
+ return u.href;
+}
 export function frameURL(deployment,location,nonce){
  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(deployment)||!hex.test(nonce))throw Error('看板入口設定不正確。');
  const src=new URL(deployment),input=new URL(location);src.searchParams.set('entry','1');src.searchParams.set('entryNonce',nonce);
@@ -33,9 +39,18 @@ export function attachHost(win,nonce,persistence,onReady=()=>{}){
   try{if(!e.source||e.source===win)return;let parent=e.source,inside=false;for(let i=0;i<12;i++){if(parent===win){inside=true;break;}if(parent===parent.parent)break;parent=parent.parent;}if(!inside)return;}catch{return;}
   if(source&&(source!==e.source||origin!==e.origin))return;
   const reply=data=>e.source.postMessage({...data,channel:protocol,nonce},e.origin);
-  if(d.type==='ready'){source=e.source;origin=e.origin;reply({type:'init',session:persistence.snapshot('session'),local:persistence.snapshot('local')});onReady();}
+  if(d.type==='ready'){source=e.source;origin=e.origin;reply({type:'init',session:persistence.snapshot('session'),local:persistence.snapshot('local'),loginNavigation:true});onReady();}
   else if(source&&d.type==='write')persistence.write(d.area,d.key,d.value);
   else if(source&&d.type==='flush'&&Number.isSafeInteger(d.id))reply({type:'ack',id:d.id,ok:persistence.healthy()});
+  else if(source&&d.type==='login'&&Number.isSafeInteger(d.id)){
+   try{
+    const url=googleLoginURL(d.url);
+    if(!persistence.healthy())throw Error('storage unavailable');
+    // Navigate this top-level page, not Google's sandboxed child frame.
+    // The caller already flushed the PKCE verifier before requesting navigation.
+    win.location.assign(url);reply({type:'ack',id:d.id,ok:true});
+   }catch{reply({type:'ack',id:d.id,ok:false});}
+  }
  };
  win.addEventListener('message',handler);return()=>win.removeEventListener('message',handler);
 }

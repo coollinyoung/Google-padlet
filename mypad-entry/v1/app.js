@@ -1,4 +1,4 @@
-import {frameURL,createPersistence,attachHost} from './core.js';
+import {frameURL,createPersistence,attachHost} from './core.js?v=0.2.53';
 import * as config from './config.js';
 const frame=document.getElementById('app'),status=document.getElementById('status');
 try{
