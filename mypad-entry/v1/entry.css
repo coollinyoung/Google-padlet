@@ -1,0 +1,1 @@
+html,body{margin:0;width:100%;height:100%;font:16px/1.6 system-ui;background:#f1f5f9;color:#172b39}iframe{display:block;width:100%;height:100dvh;border:0}p{margin:0;padding:16px 24px}#status:not([hidden])+iframe{height:calc(100dvh - 60px)}[hidden]{display:none!important}a{color:#176b70}
