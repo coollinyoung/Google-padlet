@@ -10,6 +10,7 @@ export function frameURL(deployment,location,nonce){
  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(deployment)||!hex.test(nonce))throw Error('看板入口設定不正確。');
  const src=new URL(deployment),input=new URL(location);src.searchParams.set('entry','1');src.searchParams.set('entryNonce',nonce);
  for(const name of ['board','wordcloud'])if(hex.test(input.searchParams.get(name)||''))src.searchParams.set(name,input.searchParams.get(name));
+ if(['home','board'].includes(input.searchParams.get('view')))src.searchParams.set('view',input.searchParams.get('view'));
  if(['board','preview','slides'].includes(input.searchParams.get('embed'))){src.searchParams.set('embed',input.searchParams.get('embed'));if(input.searchParams.get('autoplay')==='1')src.searchParams.set('autoplay','1');}
  const hash=new URLSearchParams(input.hash.slice(1)),login=hash.get('login');if(hex.test(login||''))src.hash='login='+login;
  return src.href;
